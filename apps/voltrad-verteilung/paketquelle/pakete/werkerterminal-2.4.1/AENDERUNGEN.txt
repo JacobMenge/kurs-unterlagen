@@ -1,0 +1,7 @@
+Werkerterminal 2.4.1
+====================
+
+- Treiber für den Handscanner SC-200 wieder aufgenommen. In 2.4.0 fehlte
+  er, Terminals mit diesem Scanner konnten keine Rahmennummer lesen.
+- Unterstützte Handscanner: SC-200, SC-400
+- Enthält die Sicherheitskorrektur aus 2.4.0 (Herstellermeldung VT-2027-014)

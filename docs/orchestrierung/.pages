@@ -2,5 +2,7 @@ title: "Orchestrierung & Verteilung"
 nav:
   - "Überblick": index.md
   - "Softwareverteilung & Deployment": softwareverteilung.md
+  - "Praxis: Softwareverteilung für Voltrad": praxis-softwareverteilung.md
   - "Container-Orchestrierung (Kubernetes)": kubernetes-grundlagen.md
+  - "Praxis: Kubernetes für Voltrad": praxis-kubernetes.md
   - "Übung: Rollout-Plan": uebung-rollout.md

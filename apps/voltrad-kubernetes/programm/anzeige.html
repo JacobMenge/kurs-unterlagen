@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltrad Clusteranzeige</title>
+<style>
+  :root { --blau:#3843AF; --teal:#0F7C86; --bernstein:#9A6310; --rot:#B33A3A; --text:#272E52; --leise:#5C6377; --linie:#DFE3F0; --flaeche:#F5F6FC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--text); background: #fff; line-height: 1.4; }
+  header { background: var(--text); color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #C9CEE6; font-size: 14px; }
+  button { font: inherit; cursor: pointer; white-space: nowrap; }
+  header button { font-size: 14px; border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 6px; padding: 7px 14px; }
+  main { max-width: 1300px; margin: 0 auto; padding: 18px 24px 50px; }
+  .zaehler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .zaehler > div { border: 2px solid var(--linie); border-radius: 10px; background: var(--flaeche); padding: 10px 14px; }
+  .zaehler .zahl { font-size: 30px; font-weight: bold; line-height: 1.15; }
+  .zaehler .von { font-size: 15px; font-weight: normal; color: var(--leise); }
+  .zaehler .name { font-size: 13.5px; color: var(--leise); }
+  .zaehler .gut { border-color: var(--teal); } .zaehler .gut .zahl { color: var(--teal); }
+  .zaehler .warten { border-color: var(--bernstein); } .zaehler .warten .zahl { color: var(--bernstein); }
+  .zaehler .schlecht { border-color: var(--rot); background: #FBEFEF; } .zaehler .schlecht .zahl { color: var(--rot); }
+  h2 { font-size: 16px; margin: 22px 0 8px; }
+  .pods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .pods, .zaehler { grid-template-columns: repeat(2, 1fr); } }
+  .pod { border: 2px solid var(--linie); border-left-width: 8px; border-radius: 10px; padding: 10px 12px 10px; background: #fff; box-shadow: 0 1px 2px rgba(39,46,82,.12); }
+  .pod .kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .pod .kurz { font-weight: bold; font-size: 18px; font-family: "Courier New", monospace; }
+  .pod .beenden { font-size: 12px; border: 1.3px solid var(--leise); background: #fff; color: var(--leise); border-radius: 9px; padding: 1px 9px; }
+  .pod .beenden:hover { border-color: var(--rot); color: var(--rot); }
+  .pod .name { font-size: 11.5px; color: var(--leise); font-family: "Courier New", monospace; overflow-wrap: anywhere; }
+  .pod .version { font-size: 28px; font-weight: bold; margin-top: 6px; line-height: 1.1; }
+  .pod .version small { font-size: 12.5px; font-weight: normal; color: var(--leise); }
+  .pod .lage { font-size: 13.5px; font-weight: bold; margin-top: 4px; min-height: 2.8em; }
+  .pod .fuss { font-size: 12px; color: var(--leise); }
+  .pod.bereit { border-color: var(--teal); } .pod.bereit .lage { color: var(--teal); }
+  .pod.startet { border-color: var(--bernstein); } .pod.startet .lage { color: var(--bernstein); }
+  .pod.nicht_bereit { border-color: var(--rot); background: #FBEFEF; } .pod.nicht_bereit .lage { color: var(--rot); }
+  .pod.endet { border-color: #9AA2BE; } .pod.endet .lage, .pod.endet .version { color: #9AA2BE; }
+  .balken { display: flex; height: 34px; border-radius: 8px; overflow: hidden; border: 1.5px solid var(--linie); background: var(--flaeche); }
+  .balken div { display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12.5px; font-weight: bold; font-family: "Courier New", monospace; white-space: nowrap; overflow: hidden; border-right: 2px solid #fff; }
+  .balken div:last-child { border-right: 0; }
+  .balken .fehler { background: var(--rot); font-family: Arial, Helvetica, sans-serif; }
+  .hinweis { font-size: 13px; color: var(--leise); margin-top: 5px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  td.zeit { color: var(--leise); white-space: nowrap; width: 90px; }
+  td.wer { font-family: "Courier New", monospace; font-weight: bold; white-space: nowrap; width: 70px; }
+  tr.stoerung td.was { color: var(--rot); font-weight: bold; }
+  tr.ok td.was { color: var(--teal); }
+  tr.ende td.was { color: var(--leise); }
+  .leer { color: var(--leise); font-size: 14px; }
+  .warnung { border: 2px solid var(--rot); background: #FBEFEF; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Voltrad Clusteranzeige</h1>
+    <p>Die Pods des Konfigurators. Die Anzeige fragt den Cluster einmal je Sekunde und schickt fünf Anfragen je Sekunde an den Service.</p>
+  </div>
+  <button id="reset">Zähler zurücksetzen</button>
+</header>
+<main>
+  <div id="warnung"></div>
+  <div class="zaehler">
+    <div id="k-bereit"><span class="zahl" id="z-bereit">0</span> <span class="von" id="z-soll">von ?</span><div class="name">Pods bereit, Soll laut Deployment</div></div>
+    <div id="k-gut" class="gut"><span class="zahl" id="z-gut">0</span><div class="name">Antworten in den letzten 30 Sekunden</div></div>
+    <div id="k-fehler"><span class="zahl" id="z-fehler">0</span><div class="name">Fehler in den letzten 30 Sekunden</div></div>
+    <div id="k-ausfall"><span class="zahl" id="z-ausfall">0:00</span><div class="name">nicht erreichbar bisher, zusammengezählt</div></div>
+  </div>
+  <h2>Die Pods des Konfigurators</h2>
+  <div class="pods" id="pods"></div>
+  <h2>Wer hat geantwortet? Die letzten 30 Sekunden</h2>
+  <div class="balken" id="balken"></div>
+  <div class="hinweis">Jedes Feld ist ein Pod, die Breite zeigt seinen Anteil an den Antworten. Rot sind Anfragen ohne Antwort.</div>
+  <h2>Ereignisse</h2>
+  <div id="ereignisse"><p class="leer">Noch nichts passiert.</p></div>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uhr = (sekunden) => new Date(sekunden * 1000).toLocaleTimeString("de-DE");
+const dauer = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const FARBEN = ["#3843AF", "#0F7C86", "#9A6310", "#6B4FA3", "#2E8B57", "#B0577B", "#4E7AC7", "#7A6A2B"];
+const farbe = {};
+let naechste = 0;
+const farbeFuer = (name) => (farbe[name] ??= FARBEN[naechste++ % FARBEN.length]);
+const LAGE = {
+  bereit: () => "bereit, bekommt Anfragen",
+  startet: (p) => "startet" + (p.grund ? " (" + p.grund + ")" : ""),
+  nicht_bereit: () => "nicht bereit, bekommt keine Anfragen",
+  endet: () => "wird beendet",
+};
+function kachel(p, gut) {
+  const anteil = gut ? Math.round((p.antworten / gut) * 100) : 0;
+  return `<div class="pod ${p.lage}">
+    <div class="kopf"><span class="kurz">${esc(p.kurz)}</span><button class="beenden" data-pod="${esc(p.name)}">beenden</button></div>
+    <div class="name">${esc(p.name)}</div>
+    <div class="version"><small>Version</small><br>${esc(p.version)}</div>
+    <div class="lage">${esc(LAGE[p.lage](p))}</div>
+    <div class="fuss">Alter ${dauer(p.alter)} · Antworten: ${p.antworten} (${anteil} %)</div>
+  </div>`;
+}
+async function laden() {
+  try {
+    const d = await (await fetch("/api/stand")).json();
+    const a = d.anfragen;
+    document.getElementById("warnung").innerHTML = d.api_fehler ? `<div class="warnung">Die Anzeige erreicht die Kubernetes-API nicht: ${esc(d.api_fehler)}</div>` : "";
+    document.getElementById("pods").innerHTML = d.pods.length ? d.pods.map((p) => kachel(p, a.gut)).join("") : '<p class="leer">Kein Pod. Der Konfigurator ist nicht erreichbar.</p>';
+    const soll = d.deployment.soll ?? 0, bereit = d.deployment.bereit ?? 0;
+    document.getElementById("z-bereit").textContent = bereit;
+    document.getElementById("z-soll").textContent = "von " + soll;
+    document.getElementById("k-bereit").className = bereit === soll && soll > 0 ? "gut" : "warten";
+    document.getElementById("z-gut").textContent = a.gut;
+    document.getElementById("z-fehler").textContent = a.fehler;
+    document.getElementById("k-fehler").className = a.fehler > 0 ? "schlecht" : "";
+    document.getElementById("z-ausfall").textContent = dauer(d.ausfall);
+    document.getElementById("k-ausfall").className = d.ausfall > 0 ? "schlecht" : "";
+    const teile = d.pods.filter((p) => p.antworten > 0).map((p) => `<div style="flex:${p.antworten};background:${farbeFuer(p.name)}">${esc(p.kurz)}</div>`);
+    if (a.fehler > 0) teile.push(`<div class="fehler" style="flex:${a.fehler}">Fehler</div>`);
+    document.getElementById("balken").innerHTML = teile.join("");
+    document.getElementById("ereignisse").innerHTML = d.ereignisse.length
+      ? "<table>" + d.ereignisse.map((e) => `<tr class="${esc(e.art)}"><td class="zeit">${uhr(e.zeit)}</td><td class="wer">${esc(e.pod)}</td><td class="was">${esc(e.text)}</td></tr>`).join("") + "</table>"
+      : '<p class="leer">Noch nichts passiert.</p>';
+  } catch (fehler) { /* Beim nächsten Versuch klappt es wieder. */ }
+}
+document.getElementById("pods").addEventListener("click", async (e) => {
+  const knopf = e.target.closest(".beenden");
+  if (!knopf) return;
+  await fetch("/api/beenden?pod=" + encodeURIComponent(knopf.dataset.pod), { method: "POST" });
+  laden();
+});
+document.getElementById("reset").addEventListener("click", async () => { await fetch("/api/zuruecksetzen", { method: "POST" }); laden(); });
+laden();
+setInterval(laden, 1000);
+</script>
+</body>
+</html>

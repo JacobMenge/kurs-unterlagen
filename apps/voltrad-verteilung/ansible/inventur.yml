@@ -1,0 +1,17 @@
+# Inventur: Welches Terminal steht wo, mit welcher Software und welchem Scanner?
+#
+# Aufruf:  docker compose exec steuerung ansible-playbook inventur.yml
+
+- name: Inventur der Werkerterminals
+  hosts: terminals
+  gather_facts: true          # Ansible fragt jedes Terminal nach seinen Fakten
+  tasks:
+    - name: Bestand als Tabelle anzeigen
+      run_once: true
+      ansible.builtin.debug:
+        msg: |-
+          Terminal  Station                    Version  Scanner  Baujahr  Betriebssystem
+          {% for rechner in ansible_play_hosts %}
+          {% set f = hostvars[rechner].ansible_facts %}
+          {{ "%-9s %-26s %-8s %-8s %-8s %s %s" | format(rechner, f.ansible_local.voltrad.station, f.ansible_local.voltrad.version, f.ansible_local.voltrad.scanner, f.ansible_local.voltrad.baujahr, f.distribution, f.distribution_version) }}
+          {% endfor %}

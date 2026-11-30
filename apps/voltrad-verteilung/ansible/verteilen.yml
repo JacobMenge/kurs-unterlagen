@@ -1,0 +1,50 @@
+# Verteilt das Werkerterminal in einer festen Version.
+#
+# Trockenlauf:  docker compose exec steuerung ansible-playbook verteilen.yml --limit pilot --check
+# Verteilen:    docker compose exec steuerung ansible-playbook verteilen.yml --limit pilot
+
+- name: Werkerterminal verteilen
+  hosts: terminals
+  gather_facts: false
+  serial: 2                   # immer zwei Terminals gleichzeitig, dann die nächsten zwei
+  vars:
+    version: "2.4.0"          # diese Version soll auf den Terminals laufen
+    quelle: "http://paketquelle:8000"
+
+  tasks:
+    - name: Paket von der Paketquelle holen
+      ansible.builtin.get_url:
+        url: "{{ quelle }}/werkerterminal-{{ version }}.tar.gz"
+        dest: "/opt/pakete/werkerterminal-{{ version }}.tar.gz"
+        mode: "0644"
+
+    - name: Paket entpacken
+      ansible.builtin.command:
+        cmd: "tar -xzf /opt/pakete/werkerterminal-{{ version }}.tar.gz -C /opt/werkerterminal/versionen"
+        creates: "/opt/werkerterminal/versionen/{{ version }}/VERSION"
+
+    - name: Auf die Version umschalten
+      ansible.builtin.copy:
+        content: "{{ version }}\n"
+        dest: /opt/werkerterminal/aktiv
+        mode: "0644"
+      notify: Terminal neu starten
+
+    - name: Den Neustart jetzt ausführen
+      ansible.builtin.meta: flush_handlers
+
+    - name: Zustand des Terminals abfragen
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/zustand
+      register: zustand
+      check_mode: false
+
+    - name: Funktionsprüfung
+      ansible.builtin.assert:
+        that: zustand.json.scanner_ok
+        fail_msg: "{{ zustand.json.station }}: {{ zustand.json.meldung }}"
+        success_msg: "{{ zustand.json.station }}: Version {{ zustand.json.version }} läuft, der Scanner arbeitet."
+
+  handlers:
+    - name: Terminal neu starten
+      ansible.builtin.command: dienst neu

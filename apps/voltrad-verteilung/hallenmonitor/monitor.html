@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltrad Hallenmonitor</title>
+<style>
+  :root { --blau:#3843AF; --teal:#0F7C86; --bernstein:#9A6310; --rot:#B33A3A; --text:#272E52; --leise:#5C6377; --linie:#DFE3F0; --flaeche:#F5F6FC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: var(--text); background: #fff; line-height: 1.4; }
+  header { background: var(--text); color: #fff; padding: 18px 24px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; color: #C9CEE6; font-size: 14px; }
+  button { font: inherit; font-size: 14px; border: 1.5px solid #fff; background: transparent; color: #fff; border-radius: 6px; padding: 7px 14px; cursor: pointer; white-space: nowrap; }
+  main { max-width: 1300px; margin: 0 auto; padding: 18px 24px 50px; }
+  .zaehler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .zaehler > div { border: 2px solid var(--linie); border-radius: 10px; background: var(--flaeche); padding: 10px 14px; }
+  .zaehler .zahl { font-size: 30px; font-weight: bold; line-height: 1.15; }
+  .zaehler .von { font-size: 15px; font-weight: normal; color: var(--leise); }
+  .zaehler .name { font-size: 13.5px; color: var(--leise); }
+  .zaehler .sicher { border-color: var(--teal); } .zaehler .sicher .zahl { color: var(--teal); }
+  .zaehler .offen { border-color: var(--bernstein); } .zaehler .offen .zahl { color: var(--bernstein); }
+  .zaehler .gestoert.an, .zaehler .stillstand.an { border-color: var(--rot); background: #FBEFEF; }
+  .zaehler .gestoert.an .zahl, .zaehler .stillstand.an .zahl { color: var(--rot); }
+  h2 { font-size: 16px; margin: 22px 0 8px; }
+  .halle { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .halle, .zaehler { grid-template-columns: repeat(2, 1fr); } }
+  .terminal { border: 2px solid var(--linie); border-left-width: 8px; border-radius: 10px; padding: 10px 12px 12px; background: #fff; box-shadow: 0 1px 2px rgba(39,46,82,.12); }
+  .terminal .kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .terminal .name { font-weight: bold; font-size: 17px; font-family: "Courier New", monospace; }
+  .terminal .scanner { font-size: 12px; font-weight: bold; color: var(--leise); border: 1.3px solid var(--leise); border-radius: 9px; padding: 0 8px; white-space: nowrap; }
+  .terminal .station { font-size: 13px; color: var(--leise); margin-top: 1px; }
+  .terminal .version { font-size: 28px; font-weight: bold; margin-top: 6px; line-height: 1.1; }
+  .terminal .version small { font-size: 12.5px; font-weight: normal; color: var(--leise); }
+  .terminal .lage { font-size: 13.5px; font-weight: bold; margin-top: 4px; min-height: 2.8em; }
+  .terminal.sicher { border-color: var(--teal); } .terminal.sicher .lage { color: var(--teal); }
+  .terminal.offen { border-color: var(--bernstein); } .terminal.offen .lage { color: var(--bernstein); }
+  .terminal.gestoert { border-color: var(--rot); background: #FBEFEF; } .terminal.gestoert .lage { color: var(--rot); }
+  .terminal.stumm, .terminal.unbekannt { border-color: #9AA2BE; } .terminal.stumm .lage, .terminal.unbekannt .lage { color: var(--leise); }
+  .terminal.stumm .version, .terminal.unbekannt .version { color: #9AA2BE; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td { padding: 4px 10px 4px 0; border-bottom: 1px solid var(--linie); vertical-align: top; }
+  td.zeit { color: var(--leise); white-space: nowrap; width: 90px; }
+  td.wer { font-family: "Courier New", monospace; font-weight: bold; white-space: nowrap; width: 70px; }
+  tr.stoerung td.was { color: var(--rot); font-weight: bold; }
+  tr.ok td.was { color: var(--teal); }
+  .leer { color: var(--leise); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Voltrad Hallenmonitor</h1>
+    <p>Die acht Werkerterminals der Montage. Die Anzeige fragt jedes Terminal einmal je Sekunde.</p>
+  </div>
+  <button id="reset">Zähler zurücksetzen</button>
+</header>
+<main>
+  <div class="zaehler">
+    <div class="sicher"><span class="zahl" id="z-sicher">0</span> <span class="von" id="z-von">von 8</span><div class="name">auf sicherem Stand und in Betrieb</div></div>
+    <div class="offen"><span class="zahl" id="z-offen">0</span><div class="name">in Betrieb, Sicherheitslücke offen</div></div>
+    <div class="gestoert" id="k-gestoert"><span class="zahl" id="z-gestoert">0</span><div class="name">Stationen stehen</div></div>
+    <div class="stillstand" id="k-stillstand"><span class="zahl" id="z-stillstand">0:00</span><div class="name">Stillstand bisher, alle Stationen zusammen</div></div>
+  </div>
+  <h2>Die Montagelinie</h2>
+  <div class="halle" id="halle"></div>
+  <h2>Ereignisse</h2>
+  <div id="ereignisse"><p class="leer">Noch nichts passiert.</p></div>
+</main>
+<script>
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const uhr = (sekunden) => new Date(sekunden * 1000).toLocaleTimeString("de-DE");
+const dauer = (s) => Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const LAGE = {
+  sicher: () => "läuft, Sicherheitslücke geschlossen",
+  offen: () => "läuft, Sicherheitslücke offen",
+  gestoert: (t) => "Station steht. " + (t.meldung || ""),
+  stumm: () => "antwortet nicht, startet neu",
+  unbekannt: () => "noch keine Antwort",
+};
+function kachel(t) {
+  return `<div class="terminal ${t.lage}">
+    <div class="kopf"><span class="name">${esc(t.terminal)}</span><span class="scanner">${esc(t.scanner || "")}</span></div>
+    <div class="station">${esc(t.station || "")}</div>
+    <div class="version"><small>Version</small><br>${esc(t.version || "?")}</div>
+    <div class="lage">${esc(LAGE[t.lage](t))}</div>
+  </div>`;
+}
+async function laden() {
+  try {
+    const d = await (await fetch("/api/flotte")).json();
+    document.getElementById("halle").innerHTML = d.terminals.map(kachel).join("");
+    const z = d.zaehler;
+    document.getElementById("z-sicher").textContent = z.sicher;
+    document.getElementById("z-von").textContent = "von " + z.gesamt;
+    document.getElementById("z-offen").textContent = z.offen;
+    document.getElementById("z-gestoert").textContent = z.gestoert;
+    document.getElementById("z-stillstand").textContent = dauer(z.stillstand);
+    document.getElementById("k-gestoert").classList.toggle("an", z.gestoert > 0);
+    document.getElementById("k-stillstand").classList.toggle("an", z.stillstand > 0);
+    document.getElementById("ereignisse").innerHTML = d.ereignisse.length
+      ? "<table>" + d.ereignisse.map((e) => `<tr class="${esc(e.art)}"><td class="zeit">${uhr(e.zeit)}</td><td class="wer">${esc(e.terminal)}</td><td class="was">${esc(e.text)}</td></tr>`).join("") + "</table>"
+      : '<p class="leer">Noch nichts passiert.</p>';
+  } catch (fehler) { /* Beim nächsten Versuch klappt es wieder. */ }
+}
+document.getElementById("reset").addEventListener("click", async () => { await fetch("/api/zuruecksetzen", { method: "POST" }); laden(); });
+laden();
+setInterval(laden, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+Werkerterminal 2.3.0
+====================
+
+- Anzeige des Arbeitsschritts überarbeitet
+- Treiber für die Handscanner SC-200 und SC-400
+
+Bekannte Schwachstelle (Herstellermeldung VT-2027-014):
+Der Wartungszugang nimmt Befehle ohne Anmeldung an. Wer das Terminal im
+Netz erreicht, kann es neu starten oder Einstellungen ändern.
+Behoben ab Version 2.4.0. Der Hersteller empfiehlt das Update umgehend.

@@ -1,0 +1,7 @@
+Werkerterminal 2.4.0
+====================
+
+- Sicherheit: Der Wartungszugang verlangt jetzt eine Anmeldung
+  (Herstellermeldung VT-2027-014)
+- Scanner-Treiber neu geschrieben, das Lesen der Rahmennummer ist schneller
+- Unterstützte Handscanner: SC-400

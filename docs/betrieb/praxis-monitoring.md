@@ -658,6 +658,13 @@ Monat kommen 25 GB dazu.
     Wert. Von 92 Prozent aus ist das Laufwerk nach gut fünf Minuten voll.
     Die Prozentzahl allein sagt das nicht, erst der Verlauf.
 
+    Die Kurve dieser Abfrage zeigt die Vorhersage und nicht die Belegung.
+    Nach dem Beheben springt die Belegung in einem Schritt zurück auf
+    92 Prozent. Die Gerade durch die letzte Minute zeigt dann steil nach
+    unten und die Vorhersage fällt für etwa eine Minute weit unter 92, zum
+    Teil bis auf 30. Das ist kein Fehler. Ein kurzes Fenster reagiert
+    schnell, aber auch heftig auf Sprünge.
+
 ### Denkaufgabe: Was steht noch nicht in der Überwachung? (10 Minuten)
 
 Die Zielliste hat sieben Einträge. Die Bestandsaufnahme von Voltrad kennt

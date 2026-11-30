@@ -30,9 +30,9 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 <div class="fortschritt-block t2" markdown>
 <div class="fortschritt-kopf">
 <span class="fortschritt-name">Thema 2 · Sicherstellung des laufenden Betriebs</span>
-<span class="fortschritt-wert">2 von 6 Blöcken fertig, Monitoring läuft</span>
+<span class="fortschritt-wert">3 von 6 Blöcken fertig, Softwareverteilung läuft</span>
 </div>
-<div class="fortschritt-schiene"><div class="fortschritt-balken" style="width: 33%"></div></div>
+<div class="fortschritt-schiene"><div class="fortschritt-balken" style="width: 50%"></div></div>
 </div>
 
 <div class="fortschritt-block t3" markdown>
@@ -53,31 +53,31 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 
     ---
 
-    **Notfallmanagement**
+    **Monitoring, Teil 2: alarmieren**
 
-    Störung, Notfall oder Krise? Das Planspiel „Montag, 6:10 Uhr“ bei Voltrad: einstufen, alarmieren, Notbetrieb, Spurensuche im Protokoll, Meldungen.
+    Wann darf eine Meldung jemanden wecken? Alarmregeln, Stufen und der Weg zum richtigen Empfänger, am Ende die Woche vor dem Angriff mit Alarmen.
 
-    [:octicons-arrow-right-24: Zur Übung](../betrieb/praxis-notfall.md)
+    [:octicons-arrow-right-24: Zur Übung](../betrieb/praxis-alarmierung.md)
 
 -   :material-play-circle-outline:{ .lg .middle } __Gerade dran__
 
     ---
 
-    **Monitoring, Teil 1: messen und sehen**
+    **Softwareverteilung**
 
-    Ein simuliertes Werk mit sieben Systemen überwachen: Zielliste in Prometheus, Abfragen mit PromQL, ein Dashboard mit Sollwerten in Grafana.
+    Eine Sicherheitskorrektur auf acht Werkerterminals bringen: Inventur, Pilotgruppe, Ringe, Abbruchkriterium und Rückweg mit Ansible.
 
-    [:octicons-arrow-right-24: Zur Übung](../betrieb/praxis-monitoring.md)
+    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-softwareverteilung.md)
 
 -   :material-arrow-right-circle-outline:{ .lg .middle } __Als Nächstes__
 
     ---
 
-    **Monitoring, Teil 2: alarmieren**
+    **Kubernetes**
 
-    Am Mittwoch: Wann darf eine Meldung jemanden wecken? Alarmregeln, Stufen und der Weg zum richtigen Empfänger.
+    Am Mittwoch: Ein Cluster hält die gewünschte Zahl von Instanzen, ersetzt ausgefallene und rollt neue Versionen selbst aus.
 
-    [:octicons-arrow-right-24: Zur Übung](../betrieb/praxis-alarmierung.md)
+    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes.md)
 
 </div>
 
@@ -104,9 +104,9 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 | Status | Block | Inhalt |
 |:---:|---|---|
 | <span class="status-fertig">✓</span> | [Betrieb & Verfügbarkeit](../betrieb/index.md) | Redundanz, Backup, Wiederanlauf, Notbetrieb |
-| <span class="status-laeuft">●</span> | [Monitoring](../betrieb/praxis-monitoring.md) | Metriken, Kennzahlen, Alarmierung |
-| <span class="status-offen">○</span> | [Softwareverteilung](../orchestrierung/index.md) | Ausrollen, Deployment-Strategien, Rollback |
-| <span class="status-offen">○</span> | [Kubernetes](../kubernetes-praxis/index.md) | Container über einen Cluster betreiben |
+| <span class="status-fertig">✓</span> | [Monitoring](../betrieb/praxis-monitoring.md) | Metriken, Kennzahlen, Alarmierung |
+| <span class="status-laeuft">●</span> | [Softwareverteilung](../orchestrierung/praxis-softwareverteilung.md) | Ausrollen, Deployment-Strategien, Rollback |
+| <span class="status-offen">○</span> | [Kubernetes](../orchestrierung/praxis-kubernetes.md) | Container über einen Cluster betreiben |
 | <span class="status-fertig">✓</span> | [Git & GitHub](../git/index.md) | Versionskontrolle als Werkzeug |
 | <span class="status-offen">○</span> | [CI/CD](../ci-cd/index.md) | Automatisch bauen, testen, ausliefern |
 

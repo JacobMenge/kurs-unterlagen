@@ -1,0 +1,84 @@
+# Softwareverteilung für Voltrad
+#
+# steuerung       der Steuerrechner: Hier läuft Ansible
+# wt-01 bis wt-08 die acht Werkerterminals der Montagelinie
+# paketquelle     der eine Ort, von dem alle Terminals ihre Pakete holen
+# hallenmonitor   zeigt den Stand aller Terminals im Browser
+#
+# Starten:    docker compose up -d --build
+# Anhalten:   docker compose stop
+# Neu anfangen (alle Terminals wieder auf Version 2.3.0):
+#             docker compose down
+#             docker compose up -d
+
+# Diese Zeilen gelten für jedes Werkerterminal.
+x-terminal: &terminal
+  image: voltrad-verteilung:1
+  pull_policy: never        # das Abbild entsteht beim Bauen, es wird nicht geladen
+  init: true
+  depends_on:
+    - steuerung
+
+services:
+  steuerung:
+    image: voltrad-verteilung:1
+    build:
+      context: .
+      dockerfile: abbild/Dockerfile
+    init: true
+    hostname: steuerung
+    command: ["tail", "-f", "/dev/null"]
+    volumes:
+      # Inventar und Playbooks liegen auf eurem Rechner im Ordner ansible.
+      - ./ansible:/ansible
+
+  wt-01:
+    <<: *terminal
+    hostname: wt-01
+    environment: { STATION: "Station 1 · Rahmen", SCANNER: "SC-400", BAUJAHR: "2024" }
+  wt-02:
+    <<: *terminal
+    hostname: wt-02
+    environment: { STATION: "Station 2 · Motor", SCANNER: "SC-400", BAUJAHR: "2024" }
+  wt-03:
+    <<: *terminal
+    hostname: wt-03
+    environment: { STATION: "Station 3 · Akku", SCANNER: "SC-400", BAUJAHR: "2023" }
+  wt-04:
+    <<: *terminal
+    hostname: wt-04
+    environment: { STATION: "Station 4 · Laufräder", SCANNER: "SC-200", BAUJAHR: "2019" }
+  wt-05:
+    <<: *terminal
+    hostname: wt-05
+    environment: { STATION: "Station 5 · Bremsen", SCANNER: "SC-400", BAUJAHR: "2023" }
+  wt-06:
+    <<: *terminal
+    hostname: wt-06
+    environment: { STATION: "Station 6 · Schaltung", SCANNER: "SC-200", BAUJAHR: "2019" }
+  wt-07:
+    <<: *terminal
+    hostname: wt-07
+    environment: { STATION: "Station 7 · Cockpit", SCANNER: "SC-200", BAUJAHR: "2019" }
+  wt-08:
+    <<: *terminal
+    hostname: wt-08
+    environment: { STATION: "Station 8 · Endkontrolle", SCANNER: "SC-400", BAUJAHR: "2024" }
+
+  paketquelle:
+    <<: *terminal
+    command: ["python3", "-u", "/app/quelle.py"]
+    volumes:
+      - ./paketquelle:/app:ro
+    ports:
+      - "8096:8000"   # die Paketquelle im Browser
+
+  hallenmonitor:
+    <<: *terminal
+    command: ["python3", "-u", "/app/monitor.py"]
+    environment:
+      TERMINALS: "wt-01,wt-02,wt-03,wt-04,wt-05,wt-06,wt-07,wt-08"
+    volumes:
+      - ./hallenmonitor:/app:ro
+    ports:
+      - "8095:8095"   # der Hallenmonitor im Browser

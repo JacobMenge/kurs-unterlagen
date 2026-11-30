@@ -1,0 +1,43 @@
+# Das Deployment: der Soll-Zustand für den Konfigurator.
+# Kubernetes sorgt dafür, dass immer so viele Pods laufen, wie hier steht.
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: konfigurator
+spec:
+  replicas: 1                     # so viele Pods sollen laufen
+  selector:
+    matchLabels:
+      app: konfigurator
+  strategy:
+    rollingUpdate:
+      maxSurge: 1                 # bei einem Update höchstens ein Pod zusätzlich
+      maxUnavailable: 0           # kein alter Pod geht, bevor ein neuer bereit ist
+  progressDeadlineSeconds: 60     # kommt ein Update so lange nicht voran, gilt es als gescheitert
+  template:                       # die Vorlage, nach der jeder Pod entsteht
+    metadata:
+      labels:
+        app: konfigurator
+    spec:
+      containers:
+        - name: konfigurator
+          image: python:3.12-alpine
+          command: ["python", "-u", "/programm/konfigurator.py"]
+          env:
+            - name: VERSION
+              value: "3.1"        # diese Version des Konfigurators soll laufen
+          ports:
+            - containerPort: 8080
+          readinessProbe:         # die Bereitschaftsprüfung
+            httpGet:
+              path: /bereit
+              port: 8080
+            periodSeconds: 1
+          volumeMounts:
+            - name: programm
+              mountPath: /programm
+      volumes:
+        - name: programm
+          configMap:
+            name: konfigurator-programm
