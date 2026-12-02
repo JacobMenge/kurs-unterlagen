@@ -75,7 +75,7 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 
     **Kubernetes**
 
-    Am Mittwoch: Ein Cluster hält die gewünschte Zahl von Instanzen, ersetzt ausgefallene und rollt neue Versionen selbst aus.
+    Am Mittwoch die Einführung: was ein Cluster ist, wie eine Anwendung hineinkommt und wie der Cluster ausgefallene Instanzen ersetzt.
 
     [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes.md)
 

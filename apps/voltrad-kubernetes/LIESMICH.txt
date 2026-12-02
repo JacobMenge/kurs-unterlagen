@@ -1,0 +1,13 @@
+Voltrad Kubernetes
+==================
+
+Dateien zur Praxis "Kubernetes für Voltrad".
+
+Öffnet diesen Ordner in VS Code (Datei > Ordner öffnen). Links im Explorer
+muss der Ordner "manifeste" direkt zu sehen sein. Alle Befehle der Übung
+gebt ihr im Terminal von VS Code ein, zum Beispiel:
+
+    kubectl apply -f manifeste/
+
+Die Anleitung steht auf der Kursseite:
+https://jacobmenge.github.io/kurs-unterlagen/orchestrierung/praxis-kubernetes/

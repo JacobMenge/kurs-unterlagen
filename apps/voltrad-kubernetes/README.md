@@ -32,10 +32,12 @@ entstehen die beiden erzeugten Manifeste neu:
 python3 bauen.py
 ```
 
-Die Teilnehmenden laden nur den Ordner `manifeste` als ZIP von der Kursseite:
+Die Teilnehmenden laden den Ordner `manifeste` und die Datei `LIESMICH.txt`
+als ZIP von der Kursseite. Die zweite Datei sorgt dafür, dass auch macOS
+beim Entpacken einen Ordner `voltrad-kubernetes` anlegt:
 
 ```bash
 cd apps/voltrad-kubernetes
 rm -f ../../docs/assets/dateien/voltrad-kubernetes.zip
-zip -r ../../docs/assets/dateien/voltrad-kubernetes.zip manifeste -x ".*" -x "*/.*"
+zip -r ../../docs/assets/dateien/voltrad-kubernetes.zip manifeste LIESMICH.txt -x ".*" -x "*/.*"
 ```

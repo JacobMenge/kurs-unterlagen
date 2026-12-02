@@ -1,6 +1,6 @@
 ---
 title: "Praxis: Kubernetes für Voltrad"
-description: "Den Online-Konfigurator in einem lokalen Kubernetes-Cluster betreiben: Cluster in Docker Desktop einschalten, Deployment und Service anwenden, einen Pod löschen und der Selbstheilung zusehen, auf vier Pods skalieren, eine fehlerhafte Version an der Bereitschaftsprüfung scheitern lassen und eine korrigierte Version ohne Ausfall ausrollen."
+description: "Der Einstieg in Kubernetes: den Cluster in Docker Desktop einschalten, den Online-Konfigurator mit Deployment und Service hineinbringen, einen Pod löschen und der Selbstheilung zusehen, auf vier Pods skalieren, Adressen und Ereignisse ansehen. Als Vorgriff: eine neue Version ausrollen."
 ---
 
 # Praxis: Kubernetes für Voltrad
@@ -9,12 +9,11 @@ Der Online-Konfigurator von Voltrad läuft bisher auf einem einzigen Server.
 Im Frühjahr kommen viermal so viele Besucher wie im Rest des Jahres. Fällt
 der Server dann aus, kostet jede Stunde 900 Euro.
 
-In der [Praxis zur Softwareverteilung](praxis-softwareverteilung.md) habt
-ihr jeden Schritt selbst ausgelöst: verteilen, prüfen, abbrechen,
-zurücknehmen. Heute übernimmt ein Cluster diese Schritte. Ihr schaltet
+Heute betreibt ihr den Konfigurator in einem **Cluster**. Ihr schaltet
 Kubernetes in Docker Desktop ein, bringt den Konfigurator hinein und seht
-zu, was der Cluster allein tut: einen ausgefallenen Pod ersetzen, auf vier
-Pods wachsen und eine fehlerhafte Version aufhalten.
+zu, was der Cluster allein tut: einen ausgefallenen Pod ersetzen und auf
+vier Pods wachsen. Danach seht ihr in den Cluster hinein: Welche Adresse hat
+ein Pod, was ist mit ihm geschehen, wie erreicht man den Konfigurator?
 
 !!! abstract "Ziel"
     Am Ende könnt ihr:
@@ -23,9 +22,11 @@ Pods wachsen und eine fehlerhafte Version aufhalten.
     - eine Anwendung mit Deployment und Service in den Cluster bringen
     - zeigen, wie der Cluster einen ausgefallenen Pod ersetzt
     - eine Anwendung über eine Zahl in einer Datei skalieren
-    - eine neue Version ausrollen, einen Fehler erkennen und zurücknehmen
+    - nachsehen, welche Adresse ein Pod hat und was mit ihm geschehen ist
+    - erklären, warum die Datei gilt und nicht der Befehl von Hand
 
-    Für die Schnellen gibt es vier Bonus-Aufgaben und eine Denkaufgabe.
+    Für die Schnellen gibt es einen Vorgriff auf den nächsten Abend (eine
+    neue Version ausrollen) und eine Denkaufgabe.
 
 !!! note "Windows-Hinweis"
     Unter Windows nutzt ihr die **PowerShell** im Terminal von VS Code
@@ -37,15 +38,30 @@ Pods wachsen und eine fehlerhafte Version aufhalten.
     Die Stationen 1 bis 5 macht jede Person am eigenen Rechner. Im Raum teilt
     immer eine Person ihren Bildschirm, die anderen bauen mit. Station 6
     macht ihr im Team. Ihr braucht zwei Terminals: In einem läuft ab
-    Station 2 ein Befehl dauerhaft weiter, im anderen arbeitet ihr. Die
+    Station 2 ein Befehl dauerhaft weiter, im anderen arbeitet ihr. In
+    Station 5 kommt ein drittes dazu. Die
     Stationen bauen aufeinander auf, haltet deshalb die Reihenfolge ein.
+
+??? info "Die Begriffe des Abends in Kürze"
+    | Begriff | Was er bedeutet |
+    |---|---|
+    | **Cluster** | Mehrere Rechner, die zusammenarbeiten und sich nach außen wie ein einziges System verhalten. |
+    | **Knoten** (Node) | Ein einzelner Rechner im Cluster. |
+    | **Orchestrierung** | Ein System verteilt, überwacht und steuert viele Container auf vielen Knoten. |
+    | **Steuerungsebene** (Control Plane) | Der Teil des Clusters, der plant und überwacht. Sie läuft auf einem oder mehreren Control-Plane-Knoten, früher Master genannt. |
+    | **Arbeitsknoten** (Worker Node) | Ein Knoten, auf dem eure Container laufen. |
+    | **Pod** | Die kleinste Einheit in Kubernetes: eine Hülle um einen Container (selten um mehrere), mit eigenem Namen und eigener IP-Adresse. |
+    | **Deployment** | Der Soll-Zustand für eine Gruppe gleicher Pods: wie viele, nach welcher Vorlage. |
+    | **Service** | Eine feste Adresse vor wechselnden Pods. Er verteilt die Anfragen auf sie. |
+    | **Manifest** | Eine Datei, die beschreibt, was im Cluster vorhanden sein soll. |
+    | **Label** | Ein Etikett an einem Pod, zum Beispiel `app: konfigurator`. Deployment und Service finden ihre Pods darüber. |
 
 ??? info "Kubernetes, kubectl und die Clusteranzeige in Kürze"
     | | Kubernetes | kubectl | Clusteranzeige |
     |---|---|---|---|
     | **Was das ist** | Eine Plattform, die Container auf mehreren Rechnern betreibt. Man beschreibt den gewünschten Zustand, sie stellt ihn her und hält ihn. | Das Kommandozeilenprogramm für Kubernetes. Es spricht über HTTPS mit dem Cluster. | Eine Seite der Übung, die alle Pods des Konfigurators zeigt und laufend Anfragen an ihn schickt. |
     | **Warum gerade das** | Kubernetes ist der verbreitete Standard für den Betrieb von Containern. Docker Desktop bringt einen kleinen Cluster mit. | Jeder Cluster wird so bedient, ob auf dem eigenen Rechner oder in der Cloud. | Ihr seht sofort, was ein Befehl im Cluster bewirkt und ob dabei Anfragen verloren gehen. |
-    | **So arbeiten wir heute damit** | Eine Datei ändern und anwenden. | `apply`, `get`, `delete`, `rollout`. | Zusehen, Pods beenden, Fehler zählen. |
+    | **So arbeiten wir heute damit** | Eine Datei ändern und anwenden. | `apply`, `get`, `describe`, `delete`. | Zusehen, Pods beenden, Fehler zählen. |
 
     Der Cluster in Docker Desktop hat einen einzigen Knoten: euren Rechner.
     Im Betrieb sind es mehrere Rechner. Was ihr heute tut, funktioniert dort
@@ -59,8 +75,9 @@ Pods wachsen und eine fehlerhafte Version aufhalten.
 | 2 | Den Konfigurator in den Cluster bringen | jede Person | 10 Min. |
 | 3 | Selbstheilung: einen Pod löschen | jede Person | 8 Min. |
 | 4 | Skalieren: vier Pods für das Frühjahr | jede Person | 8 Min. |
-| 5 | Eine neue Version, die nicht bereit wird | jede Person | 12 Min. |
-| 6 | Die korrigierte Version, ohne Ausfall | im Team | 8 Min. |
+| 5 | Hineinsehen: Adressen, Ereignisse, der Konfigurator im Browser | jede Person | 10 Min. |
+| 6 | Befehl oder Datei? | im Team | 8 Min. |
+| Vorgriff | Für den nächsten Abend: eine neue Version ausrollen | wer möchte | 28 Min. |
 
 ![Zielbild: kubectl spricht mit dem Cluster, das Deployment hält vier Pods des Konfigurators, der Service verteilt die Anfragen, die Clusteranzeige zeigt alles im Browser](../assets/diagramme/k8s-zielbild.png){ .diagramm }
 
@@ -101,7 +118,8 @@ Bei jeder Änderung kommen dieselben drei Handgriffe:
       für neu angelegt, `configured` für geändert, `unchanged` für nichts
       zu tun.
     - `get pods` listet die Pods auf. `READY 1/1` heißt: Der Container im
-      Pod läuft und ist bereit.
+      Pod läuft und ist bereit, er antwortet also auf eine Testanfrage des
+      Clusters.
 
 ??? info "Warum das Programm in einer Datei steckt"
     Im Betrieb wäre jede Version des Konfigurators ein eigenes Image, zum
@@ -118,19 +136,40 @@ Bei jeder Änderung kommen dieselben drei Handgriffe:
 **Was ihr hier tut:** Ihr schaltet den Cluster ein, den Docker Desktop
 mitbringt. Mit `kubectl` prüft ihr, ob er antwortet.
 
-1. Öffnet **Docker Desktop**. Klickt oben rechts auf das Zahnrad
-   (**Settings**), dann links auf **Kubernetes**.
+1. Öffnet **Docker Desktop**. Je nach Version gibt es zwei Wege, Kubernetes
+   einzuschalten. Seht zuerst nach, ob es in der Seitenleiste eine Ansicht
+   **Kubernetes** gibt.
 
-2. Schaltet **Enable Kubernetes** ein und bestätigt unten rechts mit
-   **Apply & restart**. In manchen Versionen heißt die Schaltfläche nur
-   **Apply**. Fragt Docker Desktop nach, ob es den Cluster installieren
-   soll, bestätigt ihr mit **Install**.
+    === "Weg A: die Ansicht Kubernetes"
 
-    Beim ersten Mal lädt Docker Desktop die Bestandteile des Clusters. Das
-    dauert je nach Leitung einige Minuten.
+        So geht es in neueren Versionen von Docker Desktop.
 
-3. Wartet, bis unten links in Docker Desktop neben **Engine running** auch
-   **Kubernetes running** steht.
+        1. Wählt in der Seitenleiste **Kubernetes**.
+        2. Klickt auf **Create cluster**.
+        3. Wählt als Typ **Kubeadm**. Das ist ein Cluster mit einem Knoten.
+        4. Bestätigt mit **Create**.
+
+        Bietet euer Docker Desktop nur den Typ **kind** an, nehmt ihr
+        diesen mit einem Knoten. Die Übung läuft damit genauso.
+
+    === "Weg B: die Einstellungen"
+
+        So geht es, wenn es die Ansicht **Kubernetes** bei euch nicht gibt.
+
+        1. Klickt oben rechts auf das Zahnrad (**Settings**).
+        2. Wählt links **Kubernetes**.
+        3. Schaltet **Enable Kubernetes** ein.
+        4. Bestätigt unten rechts. Je nach Version heißt die Schaltfläche
+           **Apply** oder **Apply & restart**. Fragt Docker Desktop nach,
+           ob es den Cluster installieren soll, bestätigt ihr mit
+           **Install**.
+
+2. Beim ersten Mal lädt Docker Desktop die Bestandteile des Clusters. Das
+   dauert je nach Leitung einige Minuten.
+
+3. Wartet, bis Docker Desktop unten in der Fußzeile meldet, dass Kubernetes
+   läuft. In vielen Versionen steht dort neben **Engine running** auch
+   **Kubernetes running**.
 
 4. Öffnet in VS Code ein Terminal und wählt den Cluster von Docker Desktop:
 
@@ -154,11 +193,13 @@ mitbringt. Mit `kubectl` prüft ihr, ob er antwortet.
 
     - Wie heißt der Knoten eures Clusters?
     - Welche Rolle steht in der Spalte `ROLES`?
+    - Wie viele Knoten hat euer Cluster?
 
     ??? info "Der Befehl im Einzelnen"
         - `get nodes` listet die Knoten auf, also die Rechner des Clusters.
         - Euer Cluster hat einen einzigen Knoten. Er ist Steuerungsebene und
-          Arbeitsknoten zugleich.
+          Arbeitsknoten zugleich. Die Rolle `control-plane` ist das
+          englische Wort für Steuerungsebene.
 
 6. Ladet die Datei
    [voltrad-kubernetes.zip](../assets/dateien/voltrad-kubernetes.zip){ download="voltrad-kubernetes.zip" }
@@ -172,7 +213,8 @@ mitbringt. Mit `kubectl` prüft ihr, ob er antwortet.
     === "macOS"
 
         Doppelklick auf die Datei. Es entsteht ein Ordner
-        `voltrad-kubernetes`.
+        `voltrad-kubernetes`. Manche Browser entpacken die Datei schon beim
+        Laden, dann liegt der Ordner bereits unter **Downloads**.
 
 7. Öffnet den Ordner in VS Code über **Datei → Ordner öffnen**. Links im
    Explorer von VS Code muss der Ordner `manifeste` direkt zu sehen sein.
@@ -186,8 +228,8 @@ mitbringt. Mit `kubectl` prüft ihr, ob er antwortet.
     entfällt, minikube wählt seinen Kontext selbst.
 
 ??? tip "Hinweis 1 zu Station 1"
-    Bleibt Kubernetes länger als fünf Minuten auf **Starting**, hilft meist
-    ein Neustart von Docker Desktop über das Symbol in der Taskleiste.
+    Startet Kubernetes länger als fünf Minuten, hilft meist ein Neustart
+    von Docker Desktop über das Symbol in der Taskleiste.
 
 ??? tip "Hinweis 2 zu Station 1"
     Meldet `kubectl`, dass es den Kontext nicht gibt, ist Kubernetes noch
@@ -203,14 +245,17 @@ Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
 **Was ihr hier tut:** Ihr lest das Deployment, wendet alle vier Dateien an
 und öffnet die Clusteranzeige.
 
-![Das Deployment im Einzelnen: Zahl der Pods, Regeln für das Update, Vorlage mit Image, Version und Bereitschaftsprüfung](../assets/diagramme/k8s-manifest.png){ .diagramm }
+![Das Deployment als Datei: Art und Name, Zahl der Pods, Label, Vorlage mit Image und Version](../assets/diagramme/k8s-manifest.png){ .diagramm }
 
 1. Öffnet in VS Code die Datei `manifeste/2-deployment.yaml` und lest sie
    durch.
 
     - Wie viele Pods soll es geben?
     - Welche Version des Konfigurators soll laufen?
-    - Welche Adresse fragt die Bereitschaftsprüfung ab?
+    - Welches Label bekommt jeder Pod?
+
+    Die Zeilen unter `strategy` und `readinessProbe` regeln, wie eine neue
+    Version ausgerollt wird. Sie sind das Thema des nächsten Abends.
 
 2. Wendet alle Dateien an:
 
@@ -244,13 +289,15 @@ und öffnet die Clusteranzeige.
         - Ein Service ist zunächst nur innerhalb des Clusters erreichbar.
         - `port-forward service/anzeige 8088:80` baut einen Tunnel: Port
           8088 auf eurem Rechner führt zu Port 80 des Service `anzeige`.
+          Vor dem Doppelpunkt steht der Port bei euch, dahinter der Port
+          des Service.
         - Beenden könnt ihr den Tunnel mit ++ctrl+c++.
 
 5. Öffnet die **Clusteranzeige** im Browser: <http://localhost:8088>
 
-    ![Die Clusteranzeige: Zähler für Pods, Antworten und Fehler, darunter die Pods als Kacheln und die Verteilung der Antworten](../assets/diagramme/k8s-foto-anzeige.png){ .diagramm }
+    ![Die Clusteranzeige: Zähler für Pods, Antworten und Fehler, darunter der Pod als Kachel und die Verteilung der Antworten](../assets/diagramme/k8s-foto-anzeige-start.png){ .diagramm }
 
-    Das Foto zeigt den Stand nach Station 4. Markierung 1 sind die Zähler,
+    Das Foto zeigt den Stand nach diesem Schritt. Markierung 1 sind die Zähler,
     Markierung 2 ist die Kachel eines Pods, Markierung 3 beendet diesen Pod,
     Markierung 4 zeigt, welcher Pod wie viele Anfragen beantwortet hat.
     Unter Markierung 5 stehen die Ereignisse.
@@ -269,7 +316,7 @@ und öffnet die Clusteranzeige.
 
 ??? tip "Hinweis 1 zu Station 2"
     In der Datei stehen die drei Antworten hinter `replicas`, hinter
-    `VERSION` und unter `readinessProbe`.
+    `VERSION` und unter `labels`.
 
 ??? tip "Hinweis 2 zu Station 2"
     Steht bei einem Pod `ContainerCreating`, lädt der Cluster noch das
@@ -337,9 +384,8 @@ Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
 
 ## Station 4: Skalieren (8 Minuten, jede Person)
 
-**Was ihr hier tut:** Im Frühjahr braucht der Konfigurator vier Instanzen
-statt einer. Ihr ändert eine Zahl und prüft, was ein Ausfall jetzt noch
-bewirkt.
+**Was ihr hier tut:** Im Frühjahr braucht der Konfigurator vier Pods statt
+einem. Ihr ändert eine Zahl und prüft, was ein Ausfall jetzt noch bewirkt.
 
 1. Ändert in `manifeste/2-deployment.yaml` die Zahl der Pods:
 
@@ -384,7 +430,146 @@ Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
 
 ---
 
-## Station 5: Eine neue Version, die nicht bereit wird (12 Minuten, jede Person)
+## Station 5: In den Cluster hineinsehen (10 Minuten, jede Person)
+
+**Was ihr hier tut:** Ihr seht nach, was hinter den Kacheln der
+Clusteranzeige steckt: die Adressen der Pods, ihre Geschichte und der
+Konfigurator selbst.
+
+1. Lasst euch zu jedem Pod mehr anzeigen:
+
+    ```bash
+    kubectl get pods -o wide
+    ```
+
+    Welche zwei Spalten sind neu und sagen etwas über das Netz und den
+    Rechner? Notiert die IP-Adresse eines Pods des Konfigurators.
+
+    ??? info "Der Befehl im Einzelnen"
+        - `-o wide` steht für „output wide“: dieselbe Liste mit mehr
+          Spalten.
+
+2. Klickt in der Clusteranzeige bei genau diesem Pod auf **beenden**.
+   Wiederholt danach den Befehl:
+
+    ```bash
+    kubectl get pods -o wide
+    ```
+
+    Welchen Namen und welche IP-Adresse hat der neue Pod?
+
+3. Seht euch den Service an:
+
+    ```bash
+    kubectl get service konfigurator
+    ```
+
+    Unter `CLUSTER-IP` steht die Adresse des Service. Beendet noch einen
+    Pod und wiederholt den Befehl. Hat sich diese Adresse geändert?
+
+4. Lasst euch die Geschichte der Pods zeigen:
+
+    ```bash
+    kubectl describe pod -l app=konfigurator
+    ```
+
+    Die Ausgabe ist lang. Unter `Events` steht am Ende jedes Pods, was mit
+    ihm geschehen ist. Welche Schritte findet ihr?
+
+    ??? info "Der Befehl im Einzelnen"
+        - `describe pod` zeigt alles, was der Cluster über einen Pod weiß.
+        - `-l app=konfigurator` wählt wieder alle Pods mit diesem Label.
+
+5. Bisher habt ihr den Konfigurator nur über die Clusteranzeige gesehen.
+   Öffnet ein **drittes Terminal** und baut einen Tunnel zum Service des
+   Konfigurators:
+
+    ```bash
+    kubectl port-forward service/konfigurator 8089:80
+    ```
+
+6. Öffnet <http://localhost:8089> und ladet die Seite mehrmals neu.
+   Antwortet jedes Mal ein anderer Pod? Die Clusteranzeige zeigt, dass alle
+   vier Pods Anfragen bekommen. Warum seht ihr im Browser etwas anderes?
+
+??? tip "Hinweis 1 zu Station 5"
+    Gemeint sind die Spalten `IP` und `NODE`. Die beiden Spalten dahinter
+    braucht ihr heute nicht.
+
+??? tip "Hinweis 2 zu Station 5"
+    Vergleicht drei Dinge vor und nach dem Beenden: den Namen des Pods,
+    seine IP-Adresse und die `CLUSTER-IP` des Service.
+
+??? tip "Hinweis 3 zu Station 5"
+    Der Tunnel sucht sich beim Start einen Pod aus. Die Clusteranzeige
+    läuft selbst im Cluster und fragt den Service bei jeder Anfrage neu.
+
+??? tip "Hinweis 4 zu Station 5"
+    Unter `Events` steht bei jedem Pod am Ende einige Male die Warnung
+    `Readiness probe failed`. Das ist kein Fehler: In den ersten Sekunden
+    nach dem Start lädt der Konfigurator noch und antwortet nicht.
+
+Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
+
+---
+
+## Station 6: Befehl oder Datei? (8 Minuten, im Team)
+
+**Was ihr hier tut:** Im Mai braucht der Konfigurator nur noch zwei Pods.
+Eine Kollegin stellt das schnell mit einem Befehl ein. Ihr seht nach, was
+davon bleibt. Eine Person teilt Terminal und Clusteranzeige.
+
+1. Skaliert per Befehl:
+
+    ```bash
+    kubectl scale deployment/konfigurator --replicas=2
+    ```
+
+2. Seht auf die Clusteranzeige. Wie viele Pods laufen?
+
+3. Wendet danach die Dateien an, ohne sie zu ändern:
+
+    ```bash
+    kubectl apply -f manifeste/
+    ```
+
+    Wie viele Pods laufen jetzt? Welche Zeile der Antwort endet nicht auf
+    `unchanged`?
+
+4. Was folgt daraus für die Arbeit im Team: Wo ändert man die Zahl der
+   Pods, damit sie bleibt?
+
+5. Haltet für die Auswertung fest: Was hat der Cluster heute von selbst
+   getan? Was habt ihr entschieden?
+
+??? tip "Hinweis 1 zu Station 6"
+    In der Datei steht weiter `replicas: 4`. `apply` vergleicht die Datei
+    mit dem Cluster.
+
+??? tip "Hinweis 2 zu Station 6"
+    Geht die Stationen 3 und 4 noch einmal durch: Wer hat den Ersatz
+    gestartet, wer hat die Anfragen verteilt? Wer hat festgelegt, dass es
+    vier Pods sein sollen?
+
+Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
+
+---
+
+## Vorgriff auf den nächsten Abend: eine neue Version ausrollen
+
+Diese drei Aufgaben sind freiwillig. Sie gehören zum nächsten Abend, dort
+besprechen wir sie und ihre Lösung. Wer heute schon fertig ist, kann
+anfangen. Voraussetzung ist der Stand nach Station 6: vier Pods mit der
+Version 3.1.
+
+In der Datei `2-deployment.yaml` stehen dafür zwei Blöcke, die ihr bisher
+überlesen habt. `strategy` legt fest, wie viele Pods bei einem Update
+gleichzeitig getauscht werden. `readinessProbe` ist die
+**Bereitschaftsprüfung**: Kubernetes fragt jeden Pod jede Sekunde unter der
+Adresse `/bereit`, ob er arbeiten kann. Erst wenn er mit Erfolg antwortet,
+bekommt er Anfragen.
+
+### Vorgriff 1: Eine neue Version, die nicht bereit wird (12 Minuten)
 
 **Was ihr hier tut:** Die Entwicklung liefert die Version 3.2 mit den
 Preisen für 2027. Ihr rollt sie aus und seht zu, wie der Cluster mit einer
@@ -449,27 +634,27 @@ Version umgeht, die nicht funktioniert.
 6. In eurer Datei steht weiter `"3.2"`. Was würde beim nächsten
    `kubectl apply` passieren?
 
-??? tip "Hinweis 1 zu Station 5"
+??? tip "Hinweis 1 zu Vorgriff 1"
     Die Zeile mit `value` ist tief eingerückt. Ändert nur die Zahl zwischen
     den Anführungszeichen.
 
-??? tip "Hinweis 2 zu Station 5"
+??? tip "Hinweis 2 zu Vorgriff 1"
     Ein Pod bekommt erst Anfragen, wenn seine Bereitschaftsprüfung
     erfolgreich war. Seht in der Kachel nach, was unter der Version steht.
 
-??? tip "Hinweis 3 zu Station 5"
+??? tip "Hinweis 3 zu Vorgriff 1"
     Im Deployment steht `maxUnavailable: 0`. Der Cluster nimmt deshalb
     keinen alten Pod weg, bevor ein neuer bereit ist.
 
-Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
+Die Lösung besprechen wir am nächsten Abend.
 
 ---
 
-## Station 6: Die korrigierte Version, ohne Ausfall (8 Minuten, im Team)
+### Vorgriff 2: Die korrigierte Version, ohne Ausfall (8 Minuten)
 
 **Was ihr hier tut:** Die Entwicklung hat die Preisliste nachgeliefert, das
-ist die Version 3.2.1. Ihr rollt sie aus und vergleicht mit Montag. Eine
-Person teilt Terminal und Clusteranzeige.
+ist die Version 3.2.1. Ihr rollt sie aus und vergleicht mit der
+[Praxis zur Softwareverteilung](praxis-softwareverteilung.md).
 
 1. Ändert in `manifeste/2-deployment.yaml` die Version auf `"3.2.1"`.
 
@@ -496,59 +681,26 @@ Person teilt Terminal und Clusteranzeige.
     kubectl rollout history deployment/konfigurator
     ```
 
-5. Haltet für die Auswertung fest: Am Montag habt ihr verteilt, geprüft,
-   abgebrochen und zurückgenommen. Welche dieser Schritte hat heute der
+5. Vergleicht mit der Softwareverteilung: Dort habt ihr verteilt, geprüft,
+   abgebrochen und zurückgenommen. Welche dieser Schritte hat hier der
    Cluster übernommen? Welche waren weiter eure Entscheidung?
 
-??? tip "Hinweis 1 zu Station 6"
+??? tip "Hinweis 1 zu Vorgriff 2"
     Zählt in der Clusteranzeige die Kacheln, während das Update läuft. Im
     Deployment steht dazu `maxSurge: 1`.
 
-??? tip "Hinweis 2 zu Station 6"
-    Geht die Schritte von Montag einzeln durch: Wer hat heute entschieden,
-    welche Version kommt? Wer hat geprüft, ob sie läuft? Wer hat
-    zurückgenommen?
+??? tip "Hinweis 2 zu Vorgriff 2"
+    Geht die Schritte der Softwareverteilung einzeln durch: Wer hat hier
+    entschieden, welche Version kommt? Wer hat geprüft, ob sie läuft? Wer
+    hat zurückgenommen?
 
-Die Lösung besprechen wir gemeinsam nach der Praxiszeit.
+Die Lösung besprechen wir am nächsten Abend.
 
 ---
 
-## Bonus für die Schnellen
+### Vorgriff 3: Ohne Bereitschaftsprüfung (8 Minuten)
 
-Die Bonus-Aufgaben haben ihre Musterlösung gleich dabei.
-
-### Bonus 1: Der Befehl und die Datei (5 Minuten)
-
-Im Mai braucht der Konfigurator nur noch zwei Instanzen. Eine Kollegin
-stellt das schnell mit einem Befehl ein.
-
-1. Skaliert per Befehl:
-
-    ```bash
-    kubectl scale deployment/konfigurator --replicas=2
-    ```
-
-2. Seht auf die Clusteranzeige. Wie viele Pods laufen?
-3. Wendet danach die Dateien an, ohne sie zu ändern:
-
-    ```bash
-    kubectl apply -f manifeste/
-    ```
-
-4. Wie viele Pods laufen jetzt? Was folgt daraus für die Arbeit im Team?
-
-??? success "Musterlösung zu Bonus 1"
-    Nach `scale` laufen zwei Pods, nach `apply` wieder vier. In der Datei
-    steht `replicas: 4`. Die Datei gewinnt.
-
-    Wer von Hand am Cluster ändert, was auch in einer Datei steht, verliert
-    seine Änderung beim nächsten `apply`. Im Team ändert man deshalb die
-    Datei, legt sie in Git ab und wendet sie an. So steht immer fest, was
-    gelten soll. Dasselbe habt ihr bei Terraform gesehen.
-
-### Bonus 2: Ohne Bereitschaftsprüfung (8 Minuten)
-
-Was wäre in Station 5 ohne die Bereitschaftsprüfung passiert?
+Was wäre im Vorgriff 1 ohne die Bereitschaftsprüfung passiert?
 
 1. Setzt in `manifeste/2-deployment.yaml` vor die fünf Zeilen von
    `readinessProbe:` bis `periodSeconds: 1` jeweils ein `#`. Die Einrückung
@@ -572,76 +724,16 @@ Was wäre in Station 5 ohne die Bereitschaftsprüfung passiert?
     kubectl rollout undo deployment/konfigurator
     ```
 
-??? success "Musterlösung zu Bonus 2"
-    `rollout status` meldet nach wenigen Sekunden `successfully rolled
-    out`. Alle vier Pods laufen mit 3.2 und gelten als bereit. Die
-    Clusteranzeige zählt trotzdem nur noch Fehler: Der Konfigurator ist
-    vollständig ausgefallen.
-
+??? tip "Hinweis zu Vorgriff 3"
     Ohne Bereitschaftsprüfung hält Kubernetes einen Pod für bereit, sobald
-    sein Container gestartet ist. Ob das Programm darin arbeitet, weiß der
-    Cluster nicht. Die Bereitschaftsprüfung ist dasselbe wie die
-    Funktionsprüfung im Playbook vom Montag: Erst sie macht aus „gestartet“
-    ein „funktioniert“.
+    sein Container gestartet ist. Achtet darauf, was `rollout status`
+    meldet und was die Clusteranzeige gleichzeitig zählt.
 
-### Bonus 3: In einen Pod hineinsehen (5 Minuten)
+Die Lösung besprechen wir am nächsten Abend.
 
-1. Lasst euch zu jedem Pod mehr anzeigen:
+---
 
-    ```bash
-    kubectl get pods -o wide
-    ```
-
-    Welche zwei Spalten sind neu und sagen etwas über das Netz und den
-    Rechner?
-
-2. Lasst euch die Geschichte der Pods erzählen:
-
-    ```bash
-    kubectl describe pod -l app=konfigurator
-    ```
-
-    Unter `Events` steht am Ende jedes Pods, was mit ihm geschehen ist.
-    Welche Schritte findet ihr?
-
-??? success "Musterlösung zu Bonus 3"
-    `-o wide` zeigt zusätzlich die IP-Adresse jedes Pods und den Knoten,
-    auf dem er läuft. Jeder Pod hat eine eigene Adresse. Sie ändert sich
-    mit jedem neuen Pod, deshalb steht davor der Service mit seiner festen
-    Adresse.
-
-    Unter `Events` stehen die Schritte eines Starts: `Scheduled` (einem
-    Knoten zugewiesen), `Pulled` (Image vorhanden), `Created` und
-    `Started`. Danach folgt bei jedem Pod einige Male die Warnung
-    `Readiness probe failed` mit `connection refused`: In den ersten drei
-    Sekunden lädt der Konfigurator noch und antwortet nicht. Bei einem Pod
-    der Version 3.2 stünde dort dauerhaft der Statuscode 503.
-
-### Bonus 4: Der Konfigurator im Browser (5 Minuten)
-
-Bisher habt ihr den Konfigurator nur über die Clusteranzeige gesehen.
-
-1. Öffnet ein drittes Terminal und baut einen Tunnel zum Service des
-   Konfigurators:
-
-    ```bash
-    kubectl port-forward service/konfigurator 8089:80
-    ```
-
-2. Öffnet <http://localhost:8089> und ladet die Seite mehrmals neu.
-   Antwortet jedes Mal ein anderer Pod?
-3. Die Clusteranzeige zeigt, dass alle vier Pods Anfragen bekommen. Warum
-   seht ihr im Browser etwas anderes?
-
-??? success "Musterlösung zu Bonus 4"
-    Im Browser antwortet immer derselbe Pod. `port-forward` sucht sich beim
-    Start einen Pod des Service aus und bleibt bei ihm. Der Tunnel ist ein
-    Werkzeug zum Nachsehen, kein Lastverteiler.
-
-    Die Clusteranzeige läuft selbst im Cluster und spricht den Service über
-    seine Adresse im Cluster an. Dort verteilt Kubernetes jede neue
-    Verbindung auf einen der bereiten Pods. Für Zugriffe von außen gibt es
-    im Betrieb einen Lastverteiler vor dem Cluster oder einen Ingress.
+## Bonus für die Schnellen
 
 ### Denkaufgabe: Braucht Voltrad Kubernetes? (10 Minuten)
 
@@ -677,17 +769,21 @@ Bedingung? Begründet in einem Satz.
 
 ## Aufräumen
 
-Nach der Auswertung braucht ihr den Konfigurator nicht mehr. Beendet zuerst
-die Tunnel in den anderen Terminals mit ++ctrl+c++. Dann entfernt ihr alles,
-was die vier Dateien angelegt haben:
+Am nächsten Abend geht es mit dem Konfigurator weiter. Ihr könnt trotzdem
+aufräumen: Ein `kubectl apply -f manifeste/` bringt später alles zurück.
+Beendet zuerst die Tunnel in den anderen Terminals mit ++ctrl+c++. Dann
+entfernt ihr alles, was die vier Dateien angelegt haben:
 
 ```bash
 kubectl delete -f manifeste/
 ```
 
-Den Cluster selbst schaltet ihr in Docker Desktop aus: **Settings →
-Kubernetes**, **Enable Kubernetes** ausschalten und bestätigen. Das spart
-Arbeitsspeicher.
+Den Cluster selbst schaltet ihr in Docker Desktop aus. Das spart
+Arbeitsspeicher. Auf Weg A wählt ihr in der Ansicht **Kubernetes** die
+Schaltfläche **Stop**. Auf Weg B schaltet ihr unter **Settings →
+Kubernetes** den Schalter **Enable Kubernetes** aus und bestätigt. Je nach
+Version kennt das Terminal danach `kubectl` nicht mehr, bis ihr Kubernetes
+wieder einschaltet.
 
 ??? info "Der Befehl im Einzelnen"
     - `delete -f manifeste/` löscht alles, was in den Dateien beschrieben
@@ -701,13 +797,14 @@ Arbeitsspeicher.
 
 | Was ihr seht | Woran es liegt | Was hilft |
 |---|---|---|
-| `The connection to the server localhost:8080 was refused` | `kubectl` kennt keinen Cluster, Kubernetes ist nicht eingeschaltet oder noch nicht gestartet | In Docker Desktop prüfen, ob unten links **Kubernetes running** steht. Dann `kubectl config use-context docker-desktop`. |
-| `no context exists with the name: "docker-desktop"` | Kubernetes wurde in Docker Desktop noch nie fertig gestartet | Station 1, Schritt 2 und 3 wiederholen und warten. |
-| Kubernetes bleibt in Docker Desktop auf **Starting** | Der erste Start lädt Daten oder ist hängen geblieben | Fünf Minuten warten. Danach Docker Desktop neu starten. Als letztes Mittel **Settings → Kubernetes → Reset Kubernetes Cluster**. |
+| `The connection to the server localhost:8080 was refused` oder eine ähnliche Meldung mit Port 6443 | `kubectl` kennt keinen Cluster, Kubernetes ist nicht eingeschaltet oder noch nicht gestartet | In Docker Desktop prüfen, ob unten links **Kubernetes running** steht. Dann `kubectl config use-context docker-desktop`. |
+| `no context exists with the name: "docker-desktop"` | Kubernetes wurde in Docker Desktop noch nie fertig gestartet | Station 1, Schritt 1 bis 3 wiederholen und warten. |
+| Kubernetes startet in Docker Desktop und wird nicht fertig | Der erste Start lädt Daten oder ist hängen geblieben | Fünf Minuten warten. Danach Docker Desktop neu starten. Als letztes Mittel in den Einstellungen unter **Kubernetes**: **Reset Kubernetes cluster**, in neueren Versionen **Reset cluster**. |
 | `error parsing ... yaml: line 9: did not find expected key` | Eine Zeile der Datei ist falsch eingerückt | Die genannte Zeile mit den Zeilen darüber vergleichen. In der Datei stehen nur Leerzeichen, keine Tabulatoren. |
 | Bei einem Pod steht `ImagePullBackOff` | Der Cluster kann das Image nicht laden | Internetverbindung prüfen. `kubectl delete pod -l app=konfigurator` stößt einen neuen Versuch an. |
-| Bei einem Pod steht lange `0/1` und `Running` | Die Bereitschaftsprüfung schlägt fehl | In Station 5 ist das gewollt. Sonst zeigt `kubectl logs -l app=konfigurator --prefix --tail=1` den Grund. |
+| Bei einem Pod steht lange `0/1` und `Running` | Der Pod läuft, antwortet aber nicht | Im Vorgriff 1 ist das gewollt. Sonst zeigt `kubectl logs -l app=konfigurator --prefix --tail=1` den Grund. |
 | Der Browser erreicht `localhost:8088` nicht | Der Tunnel läuft nicht mehr, zum Beispiel weil das zweite Terminal geschlossen wurde | Im zweiten Terminal `kubectl port-forward service/anzeige 8088:80` neu starten. |
+| `error: the path "manifeste/" does not exist` | Das Terminal steht im falschen Ordner | In VS Code den Ordner `voltrad-kubernetes` öffnen, sodass links `manifeste` direkt zu sehen ist. Dann ein neues Terminal öffnen. |
 | `unable to listen on port 8088` | Der Port ist auf eurem Rechner belegt | Eine andere Zahl vor dem Doppelpunkt nehmen, zum Beispiel `8188:80`. Die Seite steht dann unter diesem Port. |
 | Die Clusteranzeige meldet, dass sie die Kubernetes-API nicht erreicht | Die Datei `4-anzeige.yaml` wurde nicht oder nur teilweise angewendet | `kubectl apply -f manifeste/` wiederholen. |
 | Nach `rollout undo` kommt die Version 3.2 beim nächsten `apply` zurück | In der Datei steht weiter `"3.2"` | Die Datei ändern. `undo` ändert nur den Cluster. |
@@ -720,12 +817,12 @@ Arbeitsspeicher.
 1. Wie lange war der Konfigurator in Station 3 nicht erreichbar, wie lange
    in Station 4?
 2. Wer hat den neuen Pod gestartet?
-3. Was meldete `rollout status` bei der Version 3.2? Wie viele Fehler
-   zählte die Anzeige?
-4. Was stand im Protokoll des Pods mit der Version 3.2?
-5. Wie lange dauerte das Update auf 3.2.1 für vier Pods?
-6. Denkfrage: Welche Schritte von Montag hat heute der Cluster übernommen?
-   Welche Entscheidung blieb bei euch?
+3. Welche Adresse hat sich geändert, als ein Pod ersetzt wurde? Welche ist
+   geblieben?
+4. Wie viele Pods liefen nach `kubectl scale`, wie viele nach
+   `kubectl apply`?
+5. Denkfrage: Was hat der Cluster heute von selbst getan? Was habt ihr
+   entschieden?
 
 ---
 
