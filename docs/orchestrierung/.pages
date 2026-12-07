@@ -4,5 +4,6 @@ nav:
   - "Softwareverteilung & Deployment": softwareverteilung.md
   - "Praxis: Softwareverteilung für Voltrad": praxis-softwareverteilung.md
   - "Container-Orchestrierung (Kubernetes)": kubernetes-grundlagen.md
-  - "Praxis: Kubernetes für Voltrad": praxis-kubernetes.md
+  - "Praxis: Kubernetes für Voltrad, Teil 1": praxis-kubernetes.md
+  - "Praxis: Kubernetes für Voltrad, Teil 2": praxis-kubernetes-2.md
   - "Übung: Rollout-Plan": uebung-rollout.md
