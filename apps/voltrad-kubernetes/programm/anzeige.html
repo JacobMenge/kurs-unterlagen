@@ -101,6 +101,7 @@ function kachel(p, gut) {
     <div class="version"><small>Version</small><br>${esc(p.version)}</div>
     <div class="lage">${esc(LAGE[p.lage](p))}</div>
     <div class="fuss">Alter ${dauer(p.alter)} · Antworten: ${p.antworten} (${anteil} %)</div>
+    <div class="fuss">Knoten: ${esc((p.knoten || "noch keiner").split(".")[0])}</div>
   </div>`;
 }
 async function laden() {

@@ -14,6 +14,7 @@ kubectl port-forward service/anzeige 8088:80
 | `manifeste/1-programm.yaml` | ConfigMap mit dem Programm des Konfigurators (erzeugt) |
 | `manifeste/2-deployment.yaml` | Deployment `konfigurator`: ein Pod, Version 3.1, Bereitschaftsprüfung. Diese Datei ändern die Teilnehmenden. |
 | `manifeste/3-service.yaml` | Service `konfigurator` |
+| `cloud/oeffentlich.yaml` | Nur für den Cluster in der Cloud: zwei Services vom Typ LoadBalancer vor Konfigurator und Clusteranzeige |
 | `manifeste/4-anzeige.yaml` | Clusteranzeige mit Dienstkonto, Rechten, Deployment, Service und Programm (erzeugt) |
 
 Die Clusteranzeige (<http://localhost:8088>) zeigt die Pods des
@@ -39,5 +40,5 @@ beim Entpacken einen Ordner `voltrad-kubernetes` anlegt:
 ```bash
 cd apps/voltrad-kubernetes
 rm -f ../../docs/assets/dateien/voltrad-kubernetes.zip
-zip -r ../../docs/assets/dateien/voltrad-kubernetes.zip manifeste LIESMICH.txt -x ".*" -x "*/.*"
+zip -r ../../docs/assets/dateien/voltrad-kubernetes.zip manifeste cloud LIESMICH.txt -x ".*" -x "*/.*"
 ```

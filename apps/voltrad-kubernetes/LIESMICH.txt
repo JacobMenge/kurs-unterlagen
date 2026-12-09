@@ -11,3 +11,6 @@ gebt ihr im Terminal von VS Code ein, zum Beispiel:
 
 Die Anleitung steht auf der Kursseite:
 https://jacobmenge.github.io/kurs-unterlagen/orchestrierung/praxis-kubernetes/
+
+Der Ordner "cloud" gehört zur Praxis "Kubernetes in der Cloud":
+https://jacobmenge.github.io/kurs-unterlagen/orchestrierung/praxis-kubernetes-cloud/

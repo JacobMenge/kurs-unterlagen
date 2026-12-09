@@ -1,0 +1,30 @@
+# Nur für den Cluster in der Cloud: zwei Services mit öffentlicher Adresse.
+# Typ LoadBalancer heißt: Kubernetes bestellt beim Cloud-Anbieter einen Load
+# Balancer, der aus dem Internet erreichbar ist und die Anfragen an die Pods
+# weiterreicht. Die Services aus manifeste/ bleiben, wie sie sind.
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: konfigurator-oeffentlich
+spec:
+  type: LoadBalancer              # Kubernetes bestellt einen Load Balancer bei AWS
+  selector:
+    app: konfigurator             # dieselben Pods wie der Service konfigurator
+  ports:
+    - port: 80                    # unter diesem Port ist der Load Balancer erreichbar
+      targetPort: 8080            # an diesen Port der Pods reicht er weiter
+---
+# Die Clusteranzeige, damit ihr sie im Browser öffnen könnt. Im Betrieb käme
+# so ein Werkzeug nie ins Internet, sie kann ja Pods beenden.
+apiVersion: v1
+kind: Service
+metadata:
+  name: anzeige-oeffentlich
+spec:
+  type: LoadBalancer
+  selector:
+    app: anzeige
+  ports:
+    - port: 80
+      targetPort: 8080

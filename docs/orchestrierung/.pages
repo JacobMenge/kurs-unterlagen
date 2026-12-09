@@ -6,4 +6,5 @@ nav:
   - "Container-Orchestrierung (Kubernetes)": kubernetes-grundlagen.md
   - "Praxis: Kubernetes für Voltrad, Teil 1": praxis-kubernetes.md
   - "Praxis: Kubernetes für Voltrad, Teil 2": praxis-kubernetes-2.md
+  - "Praxis: Kubernetes in der Cloud": praxis-kubernetes-cloud.md
   - "Übung: Rollout-Plan": uebung-rollout.md

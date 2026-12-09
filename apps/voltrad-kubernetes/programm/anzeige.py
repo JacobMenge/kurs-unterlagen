@@ -68,9 +68,11 @@ def sekunden_seit(zeitstempel):
 
 def lage(p):
     """Der Zustand eines Pods in einem Wort."""
-    if p["metadata"].get("deletionTimestamp"):
-        return "endet"
     status = p.get("status", {})
+    # Fällt ein ganzer Knoten aus, meldet Kubernetes seine Pods als beendet
+    # (Completed oder Failed), bis sie aufgeräumt sind.
+    if p["metadata"].get("deletionTimestamp") or status.get("phase") in ("Succeeded", "Failed"):
+        return "endet"
     bereit = any(c["type"] == "Ready" and c["status"] == "True" for c in status.get("conditions", []))
     if status.get("phase") == "Running" and bereit:
         return "bereit"

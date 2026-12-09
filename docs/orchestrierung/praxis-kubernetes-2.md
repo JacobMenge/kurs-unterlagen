@@ -80,8 +80,8 @@ Cluster, Tunnel und Clusteranzeige wieder in Gang.
    öffnen**). Links muss der Ordner `manifeste` direkt zu sehen sein. Habt
    ihr den Ordner nicht mehr, ladet die Datei
    [voltrad-kubernetes.zip](../assets/dateien/voltrad-kubernetes.zip){ download="voltrad-kubernetes.zip" }
-   neu herunter und entpackt sie. Sie ist seit Mittwoch unverändert und
-   enthält schon alle Versionen für heute.
+   neu herunter und entpackt sie. Sie enthält schon alle Versionen für
+   Teil 2.
 
 3. Seht nach, was im Cluster läuft:
 

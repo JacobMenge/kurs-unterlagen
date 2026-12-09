@@ -53,31 +53,31 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 
     ---
 
-    **Softwareverteilung**
+    **Kubernetes, Teil 2**
 
-    Eine Sicherheitskorrektur auf acht Werkerterminals bringen: Inventur, Pilotgruppe, Ringe, Abbruchkriterium und Rückweg mit Ansible.
+    Eine neue Version ohne Ausfall ausrollen: Rolling Update, Bereitschaftsprüfung, Rückweg mit einem Befehl.
 
-    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-softwareverteilung.md)
+    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes-2.md)
 
 -   :material-play-circle-outline:{ .lg .middle } __Gerade dran__
 
     ---
 
-    **Kubernetes, Teil 2**
+    **Kubernetes in der Cloud**
 
-    Eine neue Version ohne Ausfall ausrollen: Rolling Update, Bereitschaftsprüfung, Rückweg mit einem Befehl. Dazu Zeit, um Teil 1 fertig zu machen.
+    Selbst betreiben oder mieten? Ihr baut einen Cluster bei Amazon EKS, macht den Konfigurator öffentlich und lasst einen ganzen Knoten ausfallen.
 
-    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes-2.md)
+    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes-cloud.md)
 
 -   :material-arrow-right-circle-outline:{ .lg .middle } __Als Nächstes__
 
     ---
 
-    **Kubernetes in der Cloud**
+    **CI/CD mit GitHub Actions**
 
-    Am Mittwoch: Wie Betriebe Kubernetes wirklich einsetzen. Ihr baut einen Cluster bei AWS mit mehreren Knoten und einer öffentlichen Adresse.
+    Am Montag schließt Thema 2 mit CI/CD ab: Eine Pipeline prüft jede Änderung automatisch und liefert sie aus. Thema 3 beginnt am Mittwoch, 16. Dezember.
 
-    [:octicons-arrow-right-24: Zu Teil 1](../orchestrierung/praxis-kubernetes.md)
+    [:octicons-arrow-right-24: Zum CI/CD-Block](../ci-cd/index.md)
 
 </div>
 
