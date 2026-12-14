@@ -75,9 +75,9 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 
     **CI/CD mit GitHub Actions**
 
-    Am Montag schließt Thema 2 mit CI/CD ab: Eine Pipeline prüft jede Änderung automatisch und liefert sie aus. Thema 3 beginnt am Mittwoch, 16. Dezember.
+    Thema 2 schließt mit zwei Abenden CI/CD ab: Eine Pipeline prüft jede Änderung automatisch und liefert sie aus. Im ersten Teil baut ihr sie im Browser für die Aktionsseite von Voltrad, im zweiten liefert sie den Konfigurator als Container aus. Thema 3 beginnt am Montag, 21. Dezember.
 
-    [:octicons-arrow-right-24: Zum CI/CD-Block](../ci-cd/index.md)
+    [:octicons-arrow-right-24: Zur Übung, Teil 1](../ci-cd/praxis-voltrad-aktion.md)
 
 </div>
 

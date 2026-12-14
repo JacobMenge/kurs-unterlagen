@@ -1,0 +1,61 @@
+# Pipeline für die Aktionsseite von Voltrad
+# Bei jeder Änderung auf main: erst prüfen, dann veröffentlichen.
+
+name: Aktionsseite prüfen und veröffentlichen
+
+on:
+  push:
+    branches: [main]     # startet bei jeder Änderung auf main
+  workflow_dispatch:     # startet zusätzlich von Hand ("Run workflow")
+
+permissions:
+  contents: read         # den Code lesen
+  pages: write           # auf GitHub Pages veröffentlichen
+  id-token: write        # sich dabei bei GitHub Pages ausweisen
+
+jobs:
+  pruefen:
+    name: Prüfen
+    runs-on: ubuntu-latest          # ein frischer Linux-Rechner bei GitHub
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: HTML-Aufbau prüfen
+        run: npx --yes html-validate index.html
+
+      - name: Kein Preis mit 0,00 €
+        run: |
+          if grep -n 'preis">0,00 €' index.html; then
+            echo "Fehler: Mindestens ein Modell steht noch auf 0,00 €."
+            exit 1
+          fi
+          echo "Alle Preise sind eingetragen."
+
+      - name: Kein Blindtext
+        run: |
+          if grep -n -i 'lorem ipsum' index.html; then
+            echo "Fehler: Auf der Seite steht noch Blindtext."
+            exit 1
+          fi
+          echo "Kein Blindtext gefunden."
+
+  veroeffentlichen:
+    name: Veröffentlichen
+    needs: pruefen                  # läuft nur, wenn "Prüfen" grün ist
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.seite.outputs.page_url }}
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Seite einpacken
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+
+      - name: Auf GitHub Pages veröffentlichen
+        id: seite
+        uses: actions/deploy-pages@v5

@@ -1,5 +1,6 @@
 nav:
   - "Überblick": index.md
+  - "Praxis: Pipeline für die Aktionsseite": praxis-voltrad-aktion.md
   - "Warum CI/CD?": warum-cicd.md
   - "Begriffe: CI, CD, CD": begriffe.md
   - "Pipeline-Konzept": pipeline-konzept.md

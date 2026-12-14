@@ -35,6 +35,7 @@ Dieser Block adressiert drei Punkte aus dem Rahmenplan:
 
 | Seite | Inhalt | Art |
 |-------|--------|-----|
+| [Praxis: Pipeline für die Aktionsseite](praxis-voltrad-aktion.md) | Ganz im Browser: Repository aus der Vorlage, GitHub Pages, eine Pipeline prüft und veröffentlicht, Fehler mit Absicht, Freigabe (ca. 70 Minuten) | Praxis |
 | [Warum CI/CD?](warum-cicd.md) | Manuelles Deployment, typische Fehler, „works on my machine" | Theorie |
 | [Begriffe: CI, CD, CD](begriffe.md) | Continuous Integration, Continuous Delivery, Continuous Deployment | Theorie |
 | [Pipeline-Konzept](pipeline-konzept.md) | Trigger → Build → Test → Publish, Jobs, Steps, Artefakte | Theorie |
