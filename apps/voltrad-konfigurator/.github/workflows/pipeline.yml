@@ -1,0 +1,86 @@
+# Pipeline für den Konfigurator von Voltrad
+# Prüfen, Image bauen und testen, dann in die Registry legen.
+
+name: Konfigurator bauen und ausliefern
+
+on:
+  push:
+    branches: [main]       # bei jeder Änderung auf main
+  pull_request:
+    branches: [main]       # bei jedem Änderungsvorschlag für main
+  workflow_dispatch:       # von Hand ("Run workflow")
+
+permissions:
+  contents: read           # den Code lesen
+  packages: write          # Images in die GitHub Container Registry legen
+
+jobs:
+  pruefen:
+    name: Prüfen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Python-Code prüfen
+        run: python3 -m py_compile konfigurator.py
+
+      - name: Preislisten prüfen
+        run: |
+          for datei in preisliste-*.json; do
+            python3 -m json.tool "$datei" > /dev/null
+            echo "$datei ist in Ordnung."
+          done
+
+  bauen:
+    name: Bauen und testen
+    needs: pruefen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Image bauen
+        run: docker build -t konfigurator:test .
+
+      - name: Container starten
+        env:
+          ADMIN_PASSWORT: ${{ secrets.ADMIN_PASSWORT }}
+        run: docker run -d --name test -p 8080:8080 -e ADMIN_PASSWORT konfigurator:test
+
+      - name: Container testen
+        env:
+          ADMIN_PASSWORT: ${{ secrets.ADMIN_PASSWORT }}
+        run: |
+          sleep 3
+          echo "Ausgabe des Containers:"
+          docker logs test
+          curl --fail --silent http://localhost:8080/bereit
+          curl --fail --silent http://localhost:8080/api
+          echo
+          curl --fail --silent --user "admin:$ADMIN_PASSWORT" http://localhost:8080/verwaltung
+
+  ausliefern:
+    name: Ausliefern
+    needs: bauen
+    if: github.event_name != 'pull_request'   # Vorschläge werden nur geprüft, nicht ausgeliefert
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v7
+
+      - name: Namen und Version festlegen
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          echo "VERSION=$(cat VERSION)" >> "$GITHUB_ENV"
+
+      - name: Bei der Registry anmelden
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Image bauen und in die Registry legen
+        run: |
+          docker build --provenance=false -t "$IMAGE:$VERSION" -t "$IMAGE:latest" .
+          # Beim allerersten Push legt GitHub das Paket an. Klappt es nicht, folgt nach 20 Sekunden ein zweiter Versuch.
+          docker push "$IMAGE:$VERSION" || { sleep 20; docker push "$IMAGE:$VERSION"; }
+          docker push "$IMAGE:latest"
+          echo "Ausgeliefert: $IMAGE:$VERSION"

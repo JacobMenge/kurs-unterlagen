@@ -30,9 +30,9 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 <div class="fortschritt-block t2" markdown>
 <div class="fortschritt-kopf">
 <span class="fortschritt-name">Thema 2 · Sicherstellung des laufenden Betriebs</span>
-<span class="fortschritt-wert">4 von 6 Blöcken fertig, Kubernetes läuft</span>
+<span class="fortschritt-wert">5 von 6 Blöcken fertig, CI/CD läuft</span>
 </div>
-<div class="fortschritt-schiene"><div class="fortschritt-balken" style="width: 67%"></div></div>
+<div class="fortschritt-schiene"><div class="fortschritt-balken" style="width: 83%"></div></div>
 </div>
 
 <div class="fortschritt-block t3" markdown>
@@ -53,31 +53,29 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 
     ---
 
-    **Kubernetes, Teil 2**
+    **CI/CD, Teil 1**
 
-    Eine neue Version ohne Ausfall ausrollen: Rolling Update, Bereitschaftsprüfung, Rückweg mit einem Befehl.
+    Eine Pipeline im Browser für die Aktionsseite von Voltrad: Sie prüft jede Änderung, veröffentlicht sie und wartet auf Wunsch auf eine Freigabe.
 
-    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes-2.md)
+    [:octicons-arrow-right-24: Zur Übung](../ci-cd/praxis-voltrad-aktion.md)
 
 -   :material-play-circle-outline:{ .lg .middle } __Gerade dran__
 
     ---
 
-    **Kubernetes in der Cloud**
+    **CI/CD, Teil 2**
 
-    Selbst betreiben oder mieten? Ihr baut einen Cluster bei Amazon EKS, macht den Konfigurator öffentlich und lasst einen ganzen Knoten ausfallen.
+    Die Pipeline baut den Konfigurator als Image, legt es in die Registry und bekommt das Passwort als Secret. Zum Schluss schützt ihr main.
 
-    [:octicons-arrow-right-24: Zur Übung](../orchestrierung/praxis-kubernetes-cloud.md)
+    [:octicons-arrow-right-24: Zur Übung](../ci-cd/praxis-voltrad-konfigurator.md)
 
 -   :material-arrow-right-circle-outline:{ .lg .middle } __Als Nächstes__
 
     ---
 
-    **CI/CD mit GitHub Actions**
+    **Thema 3: Schutzziele**
 
-    Thema 2 schließt mit zwei Abenden CI/CD ab: Eine Pipeline prüft jede Änderung automatisch und liefert sie aus. Im ersten Teil baut ihr sie im Browser für die Aktionsseite von Voltrad, im zweiten liefert sie den Konfigurator als Container aus. Thema 3 beginnt am Montag, 21. Dezember.
-
-    [:octicons-arrow-right-24: Zur Übung, Teil 1](../ci-cd/praxis-voltrad-aktion.md)
+    Am Montag, 21. Dezember, beginnt Thema 3 mit Vertraulichkeit, Integrität und Verfügbarkeit. Es ist der letzte Abend vor der Pause.
 
 </div>
 
@@ -106,9 +104,9 @@ Diese Seite zeigt euch jederzeit, **wie weit wir gekommen sind** und **was als N
 | <span class="status-fertig">✓</span> | [Betrieb & Verfügbarkeit](../betrieb/index.md) | Redundanz, Backup, Wiederanlauf, Notbetrieb |
 | <span class="status-fertig">✓</span> | [Monitoring](../betrieb/praxis-monitoring.md) | Metriken, Kennzahlen, Alarmierung |
 | <span class="status-fertig">✓</span> | [Softwareverteilung](../orchestrierung/praxis-softwareverteilung.md) | Ausrollen, Deployment-Strategien, Rollback |
-| <span class="status-laeuft">●</span> | [Kubernetes](../orchestrierung/praxis-kubernetes.md) | Container über einen Cluster betreiben, neue Versionen ohne Ausfall |
+| <span class="status-fertig">✓</span> | [Kubernetes](../orchestrierung/praxis-kubernetes.md) | Container über einen Cluster betreiben, neue Versionen ohne Ausfall |
 | <span class="status-fertig">✓</span> | [Git & GitHub](../git/index.md) | Versionskontrolle als Werkzeug |
-| <span class="status-offen">○</span> | [CI/CD](../ci-cd/index.md) | Automatisch bauen, testen, ausliefern |
+| <span class="status-laeuft">●</span> | [CI/CD](../ci-cd/index.md) | Automatisch bauen, testen, ausliefern |
 
 ### Thema 3 · Qualitätssicherung und IT-Sicherheit
 

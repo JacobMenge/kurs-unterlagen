@@ -1503,3 +1503,78 @@ img.diagramm {
   margin: 1.2em auto;
   max-width: 100%;
 }
+
+/* ==========================================================================
+   Helles Layout (Schalter oben in der Kopfzeile)
+   Gleiche Bausteine, nur die Farbwerte wechseln: dunkle Schrift auf weissem
+   Grund, Gruen gedaempft, damit es auf Weiss gut lesbar bleibt.
+   ========================================================================== */
+[data-md-color-scheme="default"] {
+  --jd-phosphor: #17803d;
+  --jd-phosphor-hot: #0f6b31;
+  --jd-phosphor-dim: #3d8a57;
+  --jd-phosphor-deep: #cfe2d5;
+  --jd-ink: #1b1f1d;
+  --jd-ink-dim: #55635b;
+  --jd-bg-code: #f3f5f4;
+  --jd-bg-code-inline: rgba(23, 128, 61, 0.08);
+  --jd-bg-card: #f5f7f6;
+
+  --md-primary-fg-color: #17803d;
+  --md-primary-fg-color--light: #0f6b31;
+  --md-primary-fg-color--dark: #0f6b31;
+  --md-primary-bg-color: #1b1f1d;
+  --md-primary-bg-color--light: #55635b;
+  --md-accent-fg-color: #0f6b31;
+  --md-accent-fg-color--transparent: rgba(23, 128, 61, 0.1);
+  --md-typeset-a-color: #17803d;
+  --md-footer-bg-color: #f3f5f4;
+  --md-footer-fg-color: #1b1f1d;
+
+  --thema1: #17803d;
+  --thema1-bg: rgba(23, 128, 61, 0.08);
+  --thema2: #a86400;
+  --thema2-bg: rgba(168, 100, 0, 0.08);
+  --thema3: #0a7484;
+  --thema3-bg: rgba(10, 116, 132, 0.08);
+  --werkzeug: #5c6b63;
+  --werkzeug-bg: rgba(92, 107, 99, 0.08);
+}
+
+[data-md-color-scheme="default"] body,
+[data-md-color-scheme="default"] .md-main {
+  color: var(--jd-ink);
+}
+
+[data-md-color-scheme="default"] .md-header,
+[data-md-color-scheme="default"] .md-tabs {
+  background-color: #ffffff;
+  color: var(--jd-ink);
+}
+
+[data-md-color-scheme="default"] .md-typeset table:not([class]) th,
+[data-md-color-scheme="default"] .md-typeset kbd,
+[data-md-color-scheme="default"] .md-typeset .keys kbd {
+  background-color: #eef3f0;
+}
+
+[data-md-color-scheme="default"] .md-footer {
+  background-color: #f3f5f4;
+  color: var(--jd-ink);
+}
+[data-md-color-scheme="default"] .md-footer-meta {
+  background-color: #eaeeec;
+}
+[data-md-color-scheme="default"] .md-footer__link,
+[data-md-color-scheme="default"] .md-footer-meta,
+[data-md-color-scheme="default"] .md-copyright {
+  color: var(--jd-ink);
+}
+
+/* Schrift auf gruenen Flaechen: im hellen Layout weiss statt schwarz */
+[data-md-color-scheme="default"] .md-typeset .badge-pruefung,
+[data-md-color-scheme="default"] .md-typeset .onion-core,
+[data-md-color-scheme="default"] .md-typeset .bitbar .bb-net,
+[data-md-color-scheme="default"] .md-typeset .mig-neu {
+  color: #ffffff;
+}
